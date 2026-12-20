@@ -120,7 +120,7 @@ export const SEED_BUSES: BusService[] = [
     amenities: ["Pushback Seats", "AC Cabin", "Live GPS", "USB Charging"],
     aiScore: 95,
     aiNote: "Highest punctuality & comfort on this corridor",
-    seats: buildSeatLayout([2, 3, 7, 10, 14, 17, 22, 26, 29, 31], [5, 6]),
+    seats: buildSeatLayout([2, 3, 7, 10, 14, 17, 22, 26, 28, 29, 31, 32], [5, 6]),
   },
   {
     id: "bus-express",
@@ -148,7 +148,7 @@ export const SEED_BUSES: BusService[] = [
     amenities: ["Value Fare", "Live GPS", "Express Stops"],
     aiScore: 92,
     aiNote: "Best value fare with 93% on-time arrival",
-    seats: buildSeatLayout([1, 4, 7, 8, 11, 14, 15, 19, 22, 25, 29], [5, 6]),
+    seats: buildSeatLayout([1, 4, 7, 8, 11, 12, 14, 15, 19, 22, 25, 29, 30], [5, 6]),
   },
   {
     id: "bus-deluxe",

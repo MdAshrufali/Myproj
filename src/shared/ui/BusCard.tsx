@@ -15,6 +15,8 @@ export function BusCard({ bus, onSelect, highlighted = false }: BusCardProps) {
   const { t } = useTranslation();
 
   const isDelayed = bus.status === "Delayed";
+  const bookedCount = bus.seats.filter((s) => s.status === "booked").length;
+  const availableCount = bus.totalSeats - bookedCount;
 
   return (
     <Card
@@ -57,7 +59,10 @@ export function BusCard({ bus, onSelect, highlighted = false }: BusCardProps) {
         <div className="text-right shrink-0">
           <div className="text-base font-extrabold text-primary">₹{bus.fare}</div>
           <div className="text-[11px] font-semibold text-success">
-            {bus.seatsLeft} {t("buses.seatsLeft")}
+            {availableCount} {t("buses.seatsLeft")}
+          </div>
+          <div className="text-[10px] font-medium text-muted">
+            {bookedCount}/{bus.totalSeats} booked
           </div>
         </div>
       </div>

@@ -111,6 +111,7 @@ export interface AppState {
   logoutAdmin: () => void;
   addBus: (bus: BusService) => void;
   addRoute: (route: RouteRecord) => void;
+  updateBusOccupancy: (busId: string, delta: number) => boolean;
 
   // Real-time telemetry tick
   tickSimulation: () => void;
@@ -195,16 +196,60 @@ function syncDocumentDarkClass(dark: boolean) {
 
 const listeners = new Set<() => void>();
 
+const syncChannel =
+  typeof window !== "undefined" && "BroadcastChannel" in window
+    ? new BroadcastChannel("smart_apsrtc_sync")
+    : null;
+
 function notify() {
   listeners.forEach((l) => l());
 }
 
-function updateState(updater: (prev: AppState) => Partial<AppState>) {
+function updateState(
+  updater: (prev: AppState) => Partial<AppState>,
+  broadcast = true
+) {
   const patch = updater(storeState);
   storeState = { ...storeState, ...patch };
   savePersisted(storeState);
   syncDocumentDarkClass(storeState.darkMode);
+  if (broadcast && syncChannel) {
+    try {
+      syncChannel.postMessage({
+        type: "SYNC",
+        buses: storeState.buses,
+        bookings: storeState.bookings,
+        notifications: storeState.notifications,
+        sosAlerts: storeState.sosAlerts,
+      });
+    } catch {
+      // Ignore channel failures
+    }
+  }
   notify();
+}
+
+if (syncChannel) {
+  syncChannel.onmessage = (event) => {
+    const data = event.data as {
+      type?: string;
+      buses?: BusService[];
+      bookings?: Booking[];
+      notifications?: AppNotification[];
+      sosAlerts?: SosAlert[];
+    };
+    if (data?.type === "SYNC") {
+      updateState(
+        () => ({
+          ...(data.buses ? { buses: data.buses } : {}),
+          ...(data.bookings ? { bookings: data.bookings } : {}),
+          ...(data.notifications ? { notifications: data.notifications } : {}),
+          ...(data.sosAlerts ? { sosAlerts: data.sosAlerts } : {}),
+        }),
+        false
+      );
+    }
+  };
 }
 
 const initial = loadPersisted();
@@ -576,6 +621,44 @@ let storeState: AppState = {
 
   addRoute: (route) => {
     updateState((s) => ({ routes: [route, ...s.routes] }));
+  },
+
+  updateBusOccupancy: (busId, delta) => {
+    const bus = storeState.buses.find((b) => b.id === busId);
+    if (!bus || delta === 0) return false;
+
+    const bookedCount = bus.seats.filter((st) => st.status === "booked").length;
+    if (delta > 0 && bookedCount + delta > bus.totalSeats) return false;
+    if (delta < 0 && bookedCount + delta < 0) return false;
+
+    let remaining = Math.abs(delta);
+    const updatedSeats =
+      delta > 0
+        ? bus.seats.map((seat) => {
+            if (remaining > 0 && seat.status !== "booked") {
+              remaining -= 1;
+              return { ...seat, status: "booked" as const };
+            }
+            return seat;
+          })
+        : [...bus.seats]
+            .reverse()
+            .map((seat) => {
+              if (remaining > 0 && seat.status === "booked") {
+                remaining -= 1;
+                return { ...seat, status: "available" as const };
+              }
+              return seat;
+            })
+            .reverse();
+
+    const seatsLeft = updatedSeats.filter((st) => st.status !== "booked").length;
+    updateState((s) => ({
+      buses: s.buses.map((b) =>
+        b.id === busId ? { ...b, seats: updatedSeats, seatsLeft } : b
+      ),
+    }));
+    return true;
   },
 
   tickSimulation: () => {

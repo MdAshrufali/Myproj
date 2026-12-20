@@ -23,6 +23,7 @@ import { PlannerPage } from "./features/passenger/PlannerPage";
 import { TicketsPage } from "./features/passenger/TicketsPage";
 import { NotificationsPage } from "./features/passenger/NotificationsPage";
 import { SettingsPage } from "./features/passenger/SettingsPage";
+import { PassengerOccupancyPage } from "./features/passenger/PassengerOccupancyPage";
 
 // Driver screens (8 screens)
 import { DriverLoginPage } from "./features/driver/DriverLoginPage";
@@ -33,6 +34,7 @@ import { DriverGpsPage } from "./features/driver/DriverGpsPage";
 import { DriverGpsStatusPage } from "./features/driver/DriverGpsStatusPage";
 import { DriverHistoryPage } from "./features/driver/DriverHistoryPage";
 import { DriverSosPage } from "./features/driver/DriverSosPage";
+import { DriverPassengerCountPage } from "./features/driver/DriverPassengerCountPage";
 
 // Admin screens (login + 15 pages)
 import { AdminLoginPage } from "./features/admin/AdminLoginPage";
@@ -85,11 +87,13 @@ function AppShell() {
         <Route path="/tickets/:pnr" element={<TicketDetailPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/occupancy" element={<PassengerOccupancyPage />} />
 
         {/* Driver Routes (8 screens) */}
         <Route path="/driver" element={<Navigate to="/driver/login" replace />} />
         <Route path="/driver/login" element={<DriverLoginPage />} />
         <Route path="/driver/dashboard" element={<DriverDashboardPage />} />
+        <Route path="/driver/passenger-count" element={<DriverPassengerCountPage />} />
         <Route path="/driver/trip" element={<DriverTripPage />} />
         <Route path="/driver/active" element={<DriverActivePage />} />
         <Route path="/driver/gps" element={<DriverGpsPage />} />

@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Bus, Play, LogOut, Star, Clock, ShieldCheck } from "lucide-react";
+import { Bus, Play, LogOut, Star, Clock, ShieldCheck, Users, ChevronRight } from "lucide-react";
 import { DriverLayout } from "./DriverLayout";
 import { Button, Card, Chip, Header, PageTransition } from "../../shared/ui";
 import { useAppStore } from "../../store/useAppStore";
@@ -11,9 +11,15 @@ export function DriverDashboardPage() {
   const { t } = useTranslation();
 
   const driver = useAppStore((s) => s.driverProfile);
+  const buses = useAppStore((s) => s.buses);
   const driverTripStage = useAppStore((s) => s.driverTripStage);
   const setDriverTripStage = useAppStore((s) => s.setDriverTripStage);
   const logoutDriver = useAppStore((s) => s.logoutDriver);
+
+  const assignedBus =
+    buses.find((b) => b.id === driver.assignedBusId) ?? buses[0];
+  const bookedSeats = assignedBus.seats.filter((s) => s.status === "booked").length;
+  const availableSeats = assignedBus.totalSeats - bookedSeats;
 
   const handleStartTrip = () => {
     setDriverTripStage("ready");
@@ -120,6 +126,25 @@ export function DriverDashboardPage() {
                 {t("driver.startTrip")}
               </Button>
             )}
+          </Card>
+
+          <Card
+            interactive
+            onClick={() => navigate("/driver/passenger-count")}
+            className="flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-success-soft text-success">
+                <Users className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-ink">Passenger Count</p>
+                <p className="text-xs font-medium text-muted">
+                  {bookedSeats} Booked · {availableSeats} Available ({assignedBus.totalSeats} Total)
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-5 w-5 text-muted" />
           </Card>
         </div>
       </PageTransition>

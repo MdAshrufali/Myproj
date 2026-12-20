@@ -12,6 +12,7 @@ import {
   Sparkles,
   ChevronRight,
   Bus,
+  Users,
 } from "lucide-react";
 import { PassengerLayout } from "./PassengerLayout";
 import { Button, Card, Input, PageTransition } from "../../shared/ui";
@@ -205,6 +206,30 @@ export function HomePage() {
             <span className="shrink-0 rounded-pill bg-white px-3 py-1.5 text-xs font-bold text-primary">
               {t("home.askAi")}
             </span>
+          </button>
+        </section>
+
+        {/* Live Seat Availability & Passenger Count Card */}
+        <section className="mt-3.5 px-4">
+          <button
+            type="button"
+            onClick={() => navigate("/occupancy")}
+            className="flex w-full items-center justify-between gap-3 rounded-card border border-line bg-surface p-3.5 text-left shadow-card transition hover:border-primary/40"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-success-soft text-success">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-ink">
+                  Live Seat Availability
+                </h2>
+                <p className="text-xs text-muted">
+                  Check booked & available seats across buses
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-5 w-5 text-muted" />
           </button>
         </section>
       </PageTransition>

@@ -73,6 +73,8 @@ export function SeatSelectionPage() {
   const [remainingMs, setRemainingMs] = useState<number>(5 * 60 * 1000);
 
   const bus = buses.find((b) => b.id === (id ?? selectedBusId)) ?? buses[0];
+  const bookedCount = bus.seats.filter((s) => s.status === "booked").length;
+  const availableCount = bus.totalSeats - bookedCount;
 
   useEffect(() => {
     if (bus && selectedBusId !== bus.id) {
@@ -160,11 +162,18 @@ export function SeatSelectionPage() {
             </div>
             <div className="shrink-0 text-right">
               <div className="text-xl font-extrabold leading-none text-primary">
-                {bus.seatsLeft}
+                {availableCount}
               </div>
               <div className="mt-0.5 text-[11px] font-medium text-muted">
                 {t("common.seatsLeft")}
               </div>
+              <button
+                type="button"
+                onClick={() => navigate("/occupancy")}
+                className="mt-0.5 text-[10px] font-bold text-primary underline underline-offset-2"
+              >
+                {bookedCount}/{bus.totalSeats} booked · Live
+              </button>
             </div>
           </div>
         </div>
